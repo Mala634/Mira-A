@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · MIRA Health Predictor{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <p class="page-eyebrow">Overview</p>
+      <h1 class="page-title">MIRA Dashboard</h1>
+      <p class="page-subtitle">A combined view across the blood panel, CBC panel and symptom checker.</p>
+    </div>
+  </div>
+
+  {% set total_high = stats.combined_risk_distribution.high %}
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-teal"><i class="bi bi-droplet"></i></div>
+      <div>
+        <div class="stat-value">{{ stats.totals.patients }}</div>
+        <div class="stat-label">Blood panel records</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-navy"><i class="bi bi-radioactive"></i></div>
+      <div>
+        <div class="stat-value">{{ stats.totals.cbc }}</div>
+        <div class="stat-label">CBC panel records</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-coral"><i class="bi bi-thermometer-half"></i></div>
+      <div>
+        <div class="stat-value">{{ stats.totals.symptoms }}</div>
+        <div class="stat-label">Symptom checks</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-danger"><i class="bi bi-exclamation-triangle"></i></div>
+      <div>
+        <div class="stat-value">{{ total_high }}</div>
+        <div class="stat-label">High-risk alerts</div>
+      </div>
+    </div>
+  </div>
+
+  {% if total_records == 0 %}
+    <div class="empty-state">
+      <i class="bi bi-bar-chart"></i>
+      <h2>No data yet</h2>
+      <p>Add records to the Blood Panel, CBC Panel, or Symptom Checker to see analytics here.</p>
+    </div>
+  {% else %}
+    <div class="row g-4 dashboard-charts">
+      <div class="col-lg-7">
+        <div class="chart-card">
+          <h2 class="chart-title">Risk level by panel</h2>
+          <canvas id="riskByPanelChart" height="220"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="chart-card">
+          <h2 class="chart-title">Symptom checker outcomes</h2>
+          <canvas id="symptomConditionChart" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 dashboard-averages">
+      <div class="col-md-6">
+        <div class="avg-card">
+          <h2 class="chart-title">Blood panel averages</h2>
+          <div class="avg-row"><span>Glucose</span><strong>{{ "%.0f"|format(stats.blood.averages.glucose) if stats.blood.averages.glucose is not none else "—" }} mg/dL</strong></div>
+          <div class="avg-row"><span>Haemoglobin</span><strong>{{ "%.1f"|format(stats.blood.averages.hemoglobin) if stats.blood.averages.hemoglobin is not none else "—" }} g/dL</strong></div>
+          <div class="avg-row"><span>Cholesterol</span><strong>{{ "%.0f"|format(stats.blood.averages.cholesterol) if stats.blood.averages.cholesterol is not none else "—" }} mg/dL</strong></div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="avg-card">
+          <h2 class="chart-title">CBC panel averages</h2>
+          <div class="avg-row"><span>Platelets</span><strong>{{ "{:,.0f}".format(stats.cbc.averages.platelets) if stats.cbc.averages.platelets is not none else "—" }} /µL</strong></div>
+          <div class="avg-row"><span>RBC</span><strong>{{ "%.1f"|format(stats.cbc.averages.rbc) if stats.cbc.averages.rbc is not none else "—" }} M/µL</strong></div>
+          <div class="avg-row"><span>WBC</span><strong>{{ "{:,.0f}".format(stats.cbc.averages.wbc) if stats.cbc.averages.wbc is not none else "—" }} /µL</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Recent activity</h2>
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="recent-card">
+          <div class="recent-card-header">
+            <span>Blood panel</span>
+            <a href="{{ url_for('patients.index') }}">View all</a>
+          </div>
+          {% for p in stats.recent.patients %}
+            <div class="recent-row">
+              <span>{{ p.full_name }}</span>
+              <span class="risk-badge risk-{{ p.risk_level }}">{{ (p.risk_level or "unknown")|capitalize }}</span>
+            </div>
+          {% else %}
+            <p class="text-muted small mb-0">No records yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="recent-card">
+          <div class="recent-card-header">
+            <span>CBC panel</span>
+            <a href="{{ url_for('cbc.index') }}">View all</a>
+          </div>
+          {% for r in stats.recent.cbc %}
+            <div class="recent-row">
+              <span>{{ r.full_name }}</span>
+              <span class="risk-badge risk-{{ r.risk_level }}">{{ (r.risk_level or "unknown")|capitalize }}</span>
+            </div>
+          {% else %}
+            <p class="text-muted small mb-0">No records yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="recent-card">
+          <div class="recent-card-header">
+            <span>Symptom checker</span>
+            <a href="{{ url_for('symptoms.index') }}">View all</a>
+          </div>
+          {% for s in stats.recent.symptoms %}
+            <div class="recent-row">
+              <span>{{ s.full_name }}</span>
+              <span class="risk-badge risk-unknown">{{ s.predicted_condition }}</span>
+            </div>
+          {% else %}
+            <p class="text-muted small mb-0">No records yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if total_records > 0 %}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+  <script>
+    const STATS = {{ stats | tojson }};
+
+    const riskColors = { low: "#1F7A4D", moderate: "#9A6B07", high: "#B23A22" };
+
+    new Chart(document.getElementById('riskByPanelChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Blood Panel', 'CBC Panel', 'Symptom Checker'],
+        datasets: ['low', 'moderate', 'high'].map(level => ({
+          label: level.charAt(0).toUpperCase() + level.slice(1),
+          backgroundColor: riskColors[level],
+          data: [
+            STATS.blood.risk_distribution[level] || 0,
+            STATS.cbc.risk_distribution[level] || 0,
+            STATS.symptom.severity_distribution[level] || 0,
+          ],
+        })),
+      },
+      options: {
+        responsive: true,
+        scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } },
+        plugins: { legend: { position: 'bottom' } },
+      },
+    });
+
+    const conditionLabels = Object.keys(STATS.symptom.condition_distribution);
+    const conditionColors = {
+      "Healthy": "#1F7A4D", "Common Cold": "#9A6B07",
+      "Fever - Monitor": "#E8602C", "Influenza (Flu)": "#B23A22",
+    };
+
+    new Chart(document.getElementById('symptomConditionChart'), {
+      type: 'doughnut',
+      data: {
+        labels: conditionLabels,
+        datasets: [{
+          data: conditionLabels.map(l => STATS.symptom.condition_distribution[l]),
+          backgroundColor: conditionLabels.map(l => conditionColors[l] || "#5C6B6E"),
+        }],
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } },
+      },
+    });
+  </script>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}CBC Panel · MIRA Health Predictor{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <p class="page-eyebrow">CBC panel</p>
+      <h1 class="page-title">Platelets, RBC &amp; WBC</h1>
+      <p class="page-subtitle">Screens for thrombocytopenia/thrombocytosis, anaemia/polycythaemia and leukopenia/leukocytosis.</p>
+    </div>
+    <a href="{{ url_for('cbc.add') }}" class="btn btn-add">
+      <i class="bi bi-plus-lg"></i> Add record
+    </a>
+  </div>
+
+  {% if records %}
+    <div class="table-card">
+      <table class="table app-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Date of birth</th>
+            <th>Email</th>
+            <th class="text-end">Platelets</th>
+            <th class="text-end">RBC</th>
+            <th class="text-end">WBC</th>
+            <th>AI remarks</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+            <tr>
+              <td class="fw-semibold">{{ r.full_name }}</td>
+              <td>{{ r.date_of_birth }}</td>
+              <td class="text-muted">{{ r.email }}</td>
+              <td class="text-end">{{ "{:,.0f}".format(r.platelets) }} <span class="unit">/µL</span></td>
+              <td class="text-end">{{ "%.1f"|format(r.rbc) }} <span class="unit">M/µL</span></td>
+              <td class="text-end">{{ "{:,.0f}".format(r.wbc) }} <span class="unit">/µL</span></td>
+              <td>
+                <span class="risk-badge risk-{{ r.risk_level }}">{{ (r.risk_level or "unknown")|capitalize }}</span>
+                <div class="remarks-text">{{ r.remarks }}</div>
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('cbc.edit', record_id=r.id) }}" class="btn btn-icon" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form action="{{ url_for('cbc.delete', record_id=r.id) }}" method="post" class="d-inline"
+                      onsubmit="return confirm('Delete the record for {{ r.full_name }}? This cannot be undone.');">
+                  <button type="submit" class="btn btn-icon btn-icon-danger" title="Delete">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-radioactive"></i>
+      <h2>No CBC records yet</h2>
+      <p>Add a record and MIRA will screen platelets, RBC and WBC automatically.</p>
+      <a href="{{ url_for('cbc.add') }}" class="btn btn-add">
+        <i class="bi bi-plus-lg"></i> Add the first record
+      </a>
+    </div>
+  {% endif %}
+{% endblock %}

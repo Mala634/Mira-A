@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Blood Panel · MIRA Health Predictor{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <p class="page-eyebrow">Blood panel</p>
+      <h1 class="page-title">Glucose, haemoglobin &amp; cholesterol</h1>
+      <p class="page-subtitle">Every new or updated record is automatically screened by MIRA's risk model.</p>
+    </div>
+    <a href="{{ url_for('patients.add') }}" class="btn btn-add">
+      <i class="bi bi-plus-lg"></i> Add patient
+    </a>
+  </div>
+
+  {% if patients %}
+    <div class="table-card">
+      <table class="table app-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Date of birth</th>
+            <th>Email</th>
+            <th class="text-end">Glucose</th>
+            <th class="text-end">Haemoglobin</th>
+            <th class="text-end">Cholesterol</th>
+            <th>AI remarks</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in patients %}
+            <tr>
+              <td class="fw-semibold">{{ p.full_name }}</td>
+              <td>{{ p.date_of_birth }}</td>
+              <td class="text-muted">{{ p.email }}</td>
+              <td class="text-end">{{ "%.0f"|format(p.glucose) }} <span class="unit">mg/dL</span></td>
+              <td class="text-end">{{ "%.1f"|format(p.hemoglobin) }} <span class="unit">g/dL</span></td>
+              <td class="text-end">{{ "%.0f"|format(p.cholesterol) }} <span class="unit">mg/dL</span></td>
+              <td>
+                <span class="risk-badge risk-{{ p.risk_level }}">{{ (p.risk_level or "unknown")|capitalize }}</span>
+                <div class="remarks-text">{{ p.remarks }}</div>
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('patients.edit', record_id=p.id) }}" class="btn btn-icon" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form action="{{ url_for('patients.delete', record_id=p.id) }}" method="post" class="d-inline"
+                      onsubmit="return confirm('Delete the record for {{ p.full_name }}? This cannot be undone.');">
+                  <button type="submit" class="btn btn-icon btn-icon-danger" title="Delete">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-clipboard2-pulse"></i>
+      <h2>No blood panel records yet</h2>
+      <p>Add a patient and MIRA will generate an AI risk assessment automatically.</p>
+      <a href="{{ url_for('patients.add') }}" class="btn btn-add">
+        <i class="bi bi-plus-lg"></i> Add the first patient
+      </a>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Symptom Checker · MIRA Health Predictor{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <p class="page-eyebrow">Symptom checker</p>
+      <h1 class="page-title">Fever, cold &amp; flu screening</h1>
+      <p class="page-subtitle">MIRA classifies each check as Healthy, Common Cold, Fever, or Influenza based on temperature and reported symptoms.</p>
+    </div>
+    <a href="{{ url_for('symptoms.add') }}" class="btn btn-add">
+      <i class="bi bi-plus-lg"></i> New symptom check
+    </a>
+  </div>
+
+  {% if records %}
+    <div class="table-card">
+      <table class="table app-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Email</th>
+            <th class="text-end">Temp.</th>
+            <th>Symptoms</th>
+            <th class="text-end">Days</th>
+            <th>AI assessment</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+            <tr>
+              <td class="fw-semibold">{{ r.full_name }}</td>
+              <td class="text-muted">{{ r.email }}</td>
+              <td class="text-end">{{ "%.1f"|format(r.temperature) }}<span class="unit">°F</span></td>
+              <td>
+                {% set tags = [] %}
+                {% if r.cough %}{% set _ = tags.append("Cough") %}{% endif %}
+                {% if r.sore_throat %}{% set _ = tags.append("Sore throat") %}{% endif %}
+                {% if r.runny_nose %}{% set _ = tags.append("Runny nose") %}{% endif %}
+                {% if r.body_ache %}{% set _ = tags.append("Body ache") %}{% endif %}
+                {% if r.fatigue %}{% set _ = tags.append("Fatigue") %}{% endif %}
+                {% if r.headache %}{% set _ = tags.append("Headache") %}{% endif %}
+                {% if tags %}
+                  <span class="text-muted symptom-tags">{{ tags|join(", ") }}</span>
+                {% else %}
+                  <span class="text-muted">None reported</span>
+                {% endif %}
+              </td>
+              <td class="text-end">{{ r.days_of_symptoms }}</td>
+              <td>
+                <span class="risk-badge risk-{{ r.severity }}">{{ r.predicted_condition }}</span>
+                <div class="remarks-text">{{ r.remarks }}</div>
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('symptoms.edit', record_id=r.id) }}" class="btn btn-icon" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form action="{{ url_for('symptoms.delete', record_id=r.id) }}" method="post" class="d-inline"
+                      onsubmit="return confirm('Delete the symptom check for {{ r.full_name }}? This cannot be undone.');">
+                  <button type="submit" class="btn btn-icon btn-icon-danger" title="Delete">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-thermometer-half"></i>
+      <h2>No symptom checks yet</h2>
+      <p>Record a symptom check and MIRA will classify it automatically.</p>
+      <a href="{{ url_for('symptoms.add') }}" class="btn btn-add">
+        <i class="bi bi-plus-lg"></i> Add the first check
+      </a>
+    </div>
+  {% endif %}
+{% endblock %}

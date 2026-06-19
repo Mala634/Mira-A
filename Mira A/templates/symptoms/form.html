@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit symptom check" if mode == "edit" else "New symptom check" }} · MIRA Health Predictor{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <p class="page-eyebrow">{{ "Update check" if mode == "edit" else "New check" }}</p>
+      <h1 class="page-title">{{ "Edit symptom check" if mode == "edit" else "New symptom check" }}</h1>
+      <p class="page-subtitle">MIRA will classify this as Healthy, Common Cold, Fever or Influenza automatically.</p>
+    </div>
+    <a href="{{ url_for('symptoms.index') }}" class="btn btn-back"><i class="bi bi-arrow-left"></i> Back to list</a>
+  </div>
+
+  <div class="form-card">
+    <form method="post" novalidate>
+      <div class="row g-4">
+
+        <div class="col-md-6">
+          <label class="form-label" for="full_name">Full name</label>
+          <input type="text" class="form-control {{ 'is-invalid' if errors.full_name }}" id="full_name"
+                 name="full_name" value="{{ form.full_name or '' }}" placeholder="e.g. Jane Doe" required>
+          {% if errors.full_name %}<div class="invalid-feedback">{{ errors.full_name }}</div>{% endif %}
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="date_of_birth">Date of birth</label>
+          <input type="date" class="form-control {{ 'is-invalid' if errors.date_of_birth }}" id="date_of_birth"
+                 name="date_of_birth" value="{{ form.date_of_birth or '' }}" max="{{ today }}" required>
+          {% if errors.date_of_birth %}<div class="invalid-feedback">{{ errors.date_of_birth }}</div>{% endif %}
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="email">Email address</label>
+          <input type="email" class="form-control {{ 'is-invalid' if errors.email }}" id="email"
+                 name="email" value="{{ form.email or '' }}" placeholder="jane.doe@example.com" required>
+          {% if errors.email %}<div class="invalid-feedback">{{ errors.email }}</div>{% endif %}
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label" for="temperature">Temperature <span class="unit">(°F)</span></label>
+          <input type="number" step="0.1" class="form-control {{ 'is-invalid' if errors.temperature }}" id="temperature"
+                 name="temperature" value="{{ form.temperature or '' }}" placeholder="98.6" required>
+          {% if errors.temperature %}<div class="invalid-feedback">{{ errors.temperature }}</div>{% endif %}
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label" for="days_of_symptoms">Days of symptoms</label>
+          <input type="number" step="1" min="0" class="form-control {{ 'is-invalid' if errors.days_of_symptoms }}" id="days_of_symptoms"
+                 name="days_of_symptoms" value="{{ form.days_of_symptoms if form.days_of_symptoms is not none else '' }}" placeholder="0" required>
+          {% if errors.days_of_symptoms %}<div class="invalid-feedback">{{ errors.days_of_symptoms }}</div>{% endif %}
+        </div>
+
+        <div class="col-12">
+          <label class="form-label d-block">Reported symptoms</label>
+          <div class="symptom-grid">
+            <div class="form-check symptom-check">
+              <input class="form-check-input" type="checkbox" id="cough" name="cough" {{ 'checked' if form.cough }}>
+              <label class="form-check-label" for="cough">Cough</label>
+            </div>
+            <div class="form-check symptom-check">
+              <input class="form-check-input" type="checkbox" id="sore_throat" name="sore_throat" {{ 'checked' if form.sore_throat }}>
+              <label class="form-check-label" for="sore_throat">Sore throat</label>
+            </div>
+            <div class="form-check symptom-check">
+              <input class="form-check-input" type="checkbox" id="runny_nose" name="runny_nose" {{ 'checked' if form.runny_nose }}>
+              <label class="form-check-label" for="runny_nose">Runny nose</label>
+            </div>
+            <div class="form-check symptom-check">
+              <input class="form-check-input" type="checkbox" id="body_ache" name="body_ache" {{ 'checked' if form.body_ache }}>
+              <label class="form-check-label" for="body_ache">Body ache</label>
+            </div>
+            <div class="form-check symptom-check">
+              <input class="form-check-input" type="checkbox" id="fatigue" name="fatigue" {{ 'checked' if form.fatigue }}>
+              <label class="form-check-label" for="fatigue">Fatigue</label>
+            </div>
+            <div class="form-check symptom-check">
+              <input class="form-check-input" type="checkbox" id="headache" name="headache" {{ 'checked' if form.headache }}>
+              <label class="form-check-label" for="headache">Headache</label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="form-note">
+        <i class="bi bi-cpu"></i>
+        The assessment (Healthy / Common Cold / Fever / Influenza) and remarks are generated automatically by MIRA when you save.
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('symptoms.index') }}" class="btn btn-cancel">Cancel</a>
+        <button type="submit" class="btn btn-add">
+          {{ "Save changes" if mode == "edit" else "Save check" }}
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

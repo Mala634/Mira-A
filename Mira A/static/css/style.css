@@ -1,0 +1,167 @@
+/* ==========================================================================
+   MIRA Health Predictor — design tokens
+   Palette: deep clinical teal + warm coral accent on a soft mint backdrop.
+   Risk is the one piece of information these screens most need to surface
+   at a glance, so colour is spent there (badges, stat icons) and nowhere else.
+   ========================================================================== */
+:root {
+  --ink:        #16262B;
+  --ink-soft:   #4C636A;
+  --teal:       #0F6B66;
+  --teal-dark:  #0B4E4B;
+  --navy:       #1F3A5F;
+  --mint-bg:    #F2F8F7;
+  --card-bg:    #FFFFFF;
+  --line:       #E2EBE9;
+  --coral:      #E8602C;
+
+  --risk-low-bg:    #E7F6EE; --risk-low-fg:    #1F7A4D;
+  --risk-moderate-bg:#FBF1DD; --risk-moderate-fg:#9A6B07;
+  --risk-high-bg:   #FBE9E6; --risk-high-fg:   #B23A22;
+  --risk-unknown-bg:#EEF1F1; --risk-unknown-fg:#5C6B6E;
+}
+
+body {
+  background: var(--mint-bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, Segoe UI, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Navbar ---------- */
+.app-navbar { background: var(--teal-dark); padding: .85rem 0; }
+.app-brand { display: flex; align-items: center; gap: .65rem; color: #fff; text-decoration: none; }
+.app-brand-mark {
+  width: 36px; height: 36px; border-radius: 10px; background: var(--coral);
+  display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+}
+.app-brand-text { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.2rem; letter-spacing: .02em; }
+.app-brand-sub { font-weight: 500; font-size: .85rem; opacity: .8; margin-left: .35rem; }
+.app-nav-toggler { background: rgba(255,255,255,.12); color: #fff; border: none; padding: .4rem .6rem; border-radius: 8px; }
+.app-nav-links .nav-link {
+  color: rgba(255,255,255,.78); font-weight: 600; font-size: .9rem;
+  padding: .5rem .9rem; border-radius: 8px; display: flex; align-items: center; gap: .4rem;
+}
+.app-nav-links .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
+.app-nav-links .nav-link.active { color: #fff; background: rgba(255,255,255,.16); }
+
+/* ---------- Layout ---------- */
+.app-main { flex: 1; padding: 2.5rem 1rem 3rem; max-width: 1180px; }
+.app-footer {
+  padding: 1.25rem 0; text-align: center; color: var(--ink-soft); font-size: .8rem;
+  border-top: 1px solid var(--line); background: var(--card-bg);
+}
+
+/* ---------- Page header ---------- */
+.page-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem; }
+.page-eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; font-weight: 700; color: var(--teal); margin-bottom: .35rem; }
+.page-title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.85rem; color: var(--ink); margin-bottom: .35rem; }
+.page-subtitle { color: var(--ink-soft); margin-bottom: 0; max-width: 640px; }
+.section-title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.1rem; margin: 2rem 0 1rem; color: var(--ink); }
+
+/* ---------- Buttons ---------- */
+.btn-add {
+  background: var(--teal); color: #fff; border: none; font-weight: 600; padding: .6rem 1.15rem;
+  border-radius: 10px; display: inline-flex; align-items: center; gap: .5rem;
+}
+.btn-add:hover { background: var(--teal-dark); color: #fff; }
+.btn-back, .btn-cancel { color: var(--ink-soft); border: 1px solid var(--line); background: #fff; font-weight: 600; padding: .6rem 1.1rem; border-radius: 10px; }
+.btn-back:hover, .btn-cancel:hover { background: var(--mint-bg); color: var(--ink); }
+.btn-icon {
+  border: 1px solid var(--line); background: #fff; color: var(--ink-soft); width: 36px; height: 36px;
+  border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; margin-left: .35rem;
+}
+.btn-icon:hover { background: var(--mint-bg); color: var(--teal); }
+.btn-icon-danger:hover { background: var(--risk-high-bg); color: var(--risk-high-fg); }
+
+/* ---------- Table card ---------- */
+.table-card { background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px rgba(15, 40, 38, 0.04); }
+.app-table { margin-bottom: 0; }
+.app-table thead th {
+  background: var(--mint-bg); color: var(--ink-soft); font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .06em; font-weight: 700; border-bottom: 1px solid var(--line); padding: .9rem 1rem;
+}
+.app-table td { padding: 1rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.app-table tr:last-child td { border-bottom: none; }
+.unit { color: var(--ink-soft); font-size: .76rem; }
+.remarks-text { color: var(--ink-soft); font-size: .82rem; margin-top: .3rem; max-width: 320px; }
+.symptom-tags { font-size: .82rem; }
+
+/* ---------- Risk / condition badge ---------- */
+.risk-badge { display: inline-block; padding: .25rem .65rem; border-radius: 999px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.risk-low      { background: var(--risk-low-bg);      color: var(--risk-low-fg); }
+.risk-moderate { background: var(--risk-moderate-bg); color: var(--risk-moderate-fg); }
+.risk-high     { background: var(--risk-high-bg);     color: var(--risk-high-fg); }
+.risk-unknown  { background: var(--risk-unknown-bg);  color: var(--risk-unknown-fg); }
+
+/* ---------- Empty state ---------- */
+.empty-state { text-align: center; padding: 4rem 2rem; background: var(--card-bg); border: 1px dashed var(--line); border-radius: 16px; color: var(--ink-soft); }
+.empty-state i { font-size: 2.5rem; color: var(--teal); }
+.empty-state h2 { font-family: 'Manrope', sans-serif; font-weight: 800; color: var(--ink); margin: 1rem 0 .4rem; font-size: 1.3rem; }
+
+/* ---------- Form card ---------- */
+.form-card { background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px; padding: 2rem; box-shadow: 0 1px 2px rgba(15, 40, 38, 0.04); }
+.form-label { font-weight: 600; font-size: .85rem; color: var(--ink); margin-bottom: .4rem; }
+.form-control { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .75rem; }
+.form-control:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15, 107, 102, 0.15); }
+.form-note { margin-top: 1.75rem; padding: .85rem 1rem; background: var(--mint-bg); border-radius: 10px; color: var(--ink-soft); font-size: .85rem; display: flex; align-items: center; gap: .6rem; }
+.form-note i { color: var(--teal); font-size: 1.1rem; }
+.form-actions { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.75rem; }
+
+.symptom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; }
+.symptom-check {
+  background: var(--mint-bg); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .8rem .55rem 2.2rem;
+}
+.symptom-check .form-check-input { margin-left: -1.6rem; margin-top: .2rem; }
+.symptom-check .form-check-input:checked { background-color: var(--teal); border-color: var(--teal); }
+.symptom-check .form-check-label { font-weight: 500; font-size: .9rem; }
+
+/* ---------- Dashboard: stat cards ---------- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.stat-card {
+  background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem 1.4rem;
+  display: flex; align-items: center; gap: 1rem; box-shadow: 0 1px 2px rgba(15, 40, 38, 0.04);
+}
+.stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+.stat-icon-teal  { background: rgba(15, 107, 102, .12); color: var(--teal); }
+.stat-icon-navy  { background: rgba(31, 58, 95, .12); color: var(--navy); }
+.stat-icon-coral { background: rgba(232, 96, 44, .12); color: var(--coral); }
+.stat-icon-danger{ background: var(--risk-high-bg); color: var(--risk-high-fg); }
+.stat-value { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.6rem; color: var(--ink); line-height: 1; }
+.stat-label { color: var(--ink-soft); font-size: .82rem; margin-top: .2rem; }
+
+/* ---------- Dashboard: charts & averages ---------- */
+.dashboard-charts { margin-bottom: 2rem; }
+.chart-card, .avg-card {
+  background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem;
+  box-shadow: 0 1px 2px rgba(15, 40, 38, 0.04); height: 100%;
+}
+.chart-title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1rem; color: var(--ink); margin-bottom: 1rem; }
+.dashboard-averages { margin-bottom: .5rem; }
+.avg-row { display: flex; justify-content: space-between; align-items: baseline; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.avg-row:last-child { border-bottom: none; }
+.avg-row span { color: var(--ink-soft); font-size: .88rem; }
+.avg-row strong { font-family: 'Manrope', sans-serif; font-size: .95rem; }
+
+/* ---------- Dashboard: recent activity ---------- */
+.recent-card { background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem 1.4rem; height: 100%; }
+.recent-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .85rem; font-weight: 700; font-size: .9rem; }
+.recent-card-header a { color: var(--teal); font-size: .8rem; font-weight: 600; text-decoration: none; }
+.recent-card-header a:hover { text-decoration: underline; }
+.recent-row { display: flex; justify-content: space-between; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.recent-row:last-child { border-bottom: none; }
+
+/* ---------- Alerts ---------- */
+.app-alert { border: none; border-radius: 10px; font-size: .9rem; }
+
+/* ---------- Focus visibility (accessibility) ---------- */
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .app-table { font-size: .85rem; }
+  .page-title { font-size: 1.5rem; }
+  .stat-value { font-size: 1.35rem; }
+}
